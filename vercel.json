@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "routes": [
+    { "src": "/api/izin", "dest": "/api/izin.js" }
+  ]
+}
