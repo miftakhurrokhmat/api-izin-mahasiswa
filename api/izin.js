@@ -6,6 +6,31 @@ const supabase = createClient(
 );
 
 export default async function handler(req, res) {
+  // ENDPOINT GET -> Untuk OpenClaw (Rekap & Cek Izin)
+  if (req.method === 'GET') {
+    const { nim, kelas, matkul, tanggal, nama, alasan } = req.query;
+
+    let query = supabase
+      .from('log_izin')
+      .select('nama, nim, kelas, matkul, tanggal_izin, alasan, has_attachment, created_at')
+      .order('tanggal_izin', { ascending: false })
+      .limit(100);
+
+    if (nim) query = query.eq('nim', String(nim).trim());
+    if (kelas) query = query.ilike('kelas', `%${String(kelas).trim()}%`);
+    if (matkul) query = query.ilike('matkul', `%${String(matkul).trim()}%`);
+    if (nama) query = query.ilike('nama', `%${String(nama).trim()}%`);
+    if (alasan) query = query.ilike('alasan', `%${String(alasan).trim()}%`);
+    if (tanggal) query = query.eq('tanggal_izin', String(tanggal).trim());
+
+    const { data, error } = await query;
+
+    if (error) {
+      return res.status(500).json({ error: 'Gagal mengambil data', detail: error.message });
+    }
+    return res.status(200).json({ total: data.length, data });
+  }
+
   // 1. Cek method hanya boleh POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method tidak diizinkan. Gunakan POST.' });
@@ -68,3 +93,4 @@ export default async function handler(req, res) {
     data
   });
 }
+
